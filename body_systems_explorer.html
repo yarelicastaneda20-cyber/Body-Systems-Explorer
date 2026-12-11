@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body Systems Explorer | Anatomy Review</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eff6ff,#fdf2f8);color:var(--ink)}
+header{background:var(--navy);color:white;padding:24px 18px;text-align:center}header h1{margin:0;font-size:clamp(1.8rem,5vw,2.7rem)}header p{margin:8px 0 0;color:#dbeafe}
+main{max-width:1050px;margin:24px auto;padding:0 16px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tabs button{border:0;border-radius:999px;padding:11px 17px;background:#e2e8f0;color:#1e293b;font-weight:bold;cursor:pointer}.tabs button.active{background:var(--blue);color:white}
+.panel{display:none;background:white;border:1px solid #dbeafe;border-radius:18px;padding:22px;box-shadow:0 8px 24px #17255412}.panel.active{display:block}h2{margin-top:0;color:var(--navy)}.intro{line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px}.card h3{margin:0 0 8px;color:#1d4ed8}.card p{margin:5px 0;line-height:1.45}
+select,button.action{font-size:1rem;padding:11px 14px;border-radius:10px;border:1px solid #cbd5e1;background:white;cursor:pointer}button.action{background:var(--blue);color:white;border:0;font-weight:bold}button.action:disabled{opacity:.5;cursor:not-allowed}.question{font-size:1.2rem;font-weight:bold;margin:12px 0}.choices{display:grid;gap:9px}.choices button{text-align:left;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}.choices button:hover{background:#dbeafe}.feedback{min-height:48px;margin:12px 0;font-weight:bold}.good{color:#166534}.bad{color:#991b1b}.score{font-weight:bold;color:var(--navy)}.small{color:var(--muted);font-size:.9rem}
+.explorer{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.system-visual{background:#f8fafc;border-radius:16px;padding:22px;text-align:center;font-size:4rem;min-height:180px;display:grid;place-items:center}.system-info{line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:.9rem}@media(max-width:700px){.explorer{grid-template-columns:1fr}.panel{padding:16px}}
+</style></head>
+<body>
+<header><h1>🫀 Body Systems Explorer</h1><p>An interactive review of the human body's organ systems</p></header>
+<main>
+<nav class="tabs" aria-label="Project sections"><button class="active" data-tab="learn">Learn</button><button data-tab="explore">Explore a System</button><button data-tab="quiz">Quiz</button></nav>
+<section class="panel active" id="learn">
+<h2>What are organ systems?</h2>
+<p class="intro">An organ system is a group of organs that work together to perform major jobs in the body. The body's systems depend on one another to keep a person alive and healthy. For example, the respiratory system brings oxygen into the body, and the circulatory system carries that oxygen to cells.</p>
+<div class="cards" id="systemCards"></div>
+<p class="small">There are commonly 11 major organ systems. Some textbooks group or name them slightly differently.</p>
+</section>
+<section class="panel" id="explore">
+<h2>Explore an organ system</h2><p>Select a system to learn its main job and example organs.</p>
+<div class="explorer"><div><label for="systemSelect"><b>Choose a system:</b></label><br><select id="systemSelect"></select><div class="system-visual" id="visual" aria-hidden="true">🫀</div></div><div class="system-info" id="systemInfo" aria-live="polite"></div></div>
+</section>
+<section class="panel" id="quiz">
+<h2>Quick quiz</h2><p class="score" id="score">Score: 0 / 0</p><div class="question" id="question">Press Start Quiz to begin.</div><div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="action" id="start">Start Quiz</button>
+</section></main><footer>Body Systems Explorer • Anatomy & Physiology Review</footer>
+<script>
+const systems=[
+{name:"Integumentary",icon:"🧴",job:"Protects the body, helps control temperature, and provides sensation.",organs:"Skin, hair, nails, sweat glands",example:"Skin forms a protective barrier."},
+{name:"Skeletal",icon:"🦴",job:"Supports the body, protects organs, helps movement, and makes blood cells.",organs:"Bones, joints, cartilage, ligaments",example:"The rib cage protects the heart and lungs."},
+{name:"Muscular",icon:"💪",job:"Moves the body, helps maintain posture, and produces heat.",organs:"Skeletal muscles and tendons",example:"The biceps helps bend the elbow."},
+{name:"Nervous",icon:"🧠",job:"Receives information and coordinates fast responses and body activities.",organs:"Brain, spinal cord, nerves, sense organs",example:"Nerves carry messages between the brain and body."},
+{name:"Endocrine",icon:"🧪",job:"Uses hormones to regulate growth, metabolism, and other body processes.",organs:"Pituitary, thyroid, adrenal glands, pancreas",example:"The pancreas releases hormones that help regulate blood sugar."},
+{name:"Cardiovascular",icon:"❤️",job:"Moves blood to deliver oxygen and nutrients and carry away wastes.",organs:"Heart, blood, blood vessels",example:"The heart pumps blood throughout the body."},
+{name:"Lymphatic/Immune",icon:"🛡️",job:"Returns excess tissue fluid to the blood and helps defend against pathogens.",organs:"Lymph nodes, lymph vessels, spleen, thymus",example:"Lymph nodes help filter lymph and support immune responses."},
+{name:"Respiratory",icon:"🫁",job:"Brings oxygen into the body and removes carbon dioxide.",organs:"Nose, trachea, bronchi, lungs, diaphragm",example:"Gas exchange happens in tiny air sacs in the lungs."},
+{name:"Digestive",icon:"🍎",job:"Breaks food down, absorbs nutrients, and eliminates solid waste.",organs:"Mouth, esophagus, stomach, intestines, liver, pancreas, gallbladder",example:"The small intestine absorbs many nutrients."},
+{name:"Urinary",icon:"💧",job:"Filters blood, removes wastes in urine, and helps balance water and salts.",organs:"Kidneys, ureters, bladder, urethra",example:"The kidneys filter blood to make urine."},
+{name:"Reproductive",icon:"🌱",job:"Produces sex cells and hormones and enables human reproduction.",organs:"Female and male reproductive organs",example:"The reproductive system produces eggs or sperm."}
+];
+const cards=document.getElementById('systemCards'),select=document.getElementById('systemSelect');
+systems.forEach((s,i)=>{let card=document.createElement('article');card.className='card';card.innerHTML=`<h3>${s.icon} ${s.name}</h3><p><b>Main job:</b> ${s.job}</p><p><b>Organs:</b> ${s.organs}</p>`;cards.appendChild(card);let opt=document.createElement('option');opt.value=i;opt.textContent=s.name;select.appendChild(opt)});
+function showSystem(){let s=systems[select.value];document.getElementById('visual').textContent=s.icon;document.getElementById('systemInfo').innerHTML=`<h3>${s.name} System</h3><p><b>Main job:</b> ${s.job}</p><p><b>Main organs:</b> ${s.organs}</p><p><b>Example:</b> ${s.example}</p>`}select.addEventListener('change',showSystem);showSystem();
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
+const questions=[
+{q:"Which system transports oxygen and nutrients in the blood?",a:["Digestive","Cardiovascular","Skeletal"],c:1,w:"The cardiovascular system uses the heart and blood vessels to transport blood."},
+{q:"Which system exchanges oxygen and carbon dioxide?",a:["Respiratory","Urinary","Endocrine"],c:0,w:"The respiratory system brings in oxygen and removes carbon dioxide."},
+{q:"Which organs filter blood and make urine?",a:["Lungs","Stomach","Kidneys"],c:2,w:"The kidneys are part of the urinary system."},
+{q:"Which system breaks food down and absorbs nutrients?",a:["Digestive","Nervous","Integumentary"],c:0,w:"The digestive system processes food and absorbs nutrients."},
+{q:"Which system coordinates quick responses using the brain and nerves?",a:["Endocrine","Nervous","Lymphatic"],c:1,w:"The nervous system sends electrical signals through nerves."},
+{q:"What is an organ system?",a:["One cell by itself","A group of organs working together","A type of bone"],c:1,w:"An organ system is a group of organs that work together for major body functions."},
+{q:"Which system provides body support and protects organs?",a:["Skeletal","Reproductive","Digestive"],c:0,w:"The skeletal system supports the body and protects organs."},
+{q:"Which system uses hormones to regulate body processes?",a:["Muscular","Endocrine","Respiratory"],c:1,w:"Endocrine glands release hormones that regulate body activities."}
+];
+let order=[],idx=0,score=0,answered=false;const qEl=document.getElementById('question'),choices=document.getElementById('choices'),feedback=document.getElementById('feedback'),scoreEl=document.getElementById('score'),start=document.getElementById('start');
+function updateScore(){scoreEl.textContent=`Score: ${score} / ${idx}`}
+function startQuiz(){order=[...questions.keys()].sort(()=>Math.random()-.5);idx=0;score=0;start.textContent='Restart Quiz';render()}
+function render(){answered=false;feedback.textContent='';feedback.className='feedback';choices.innerHTML='';if(idx>=order.length){qEl.textContent=`Quiz complete! You scored ${score} out of ${order.length}.`;feedback.textContent=score===order.length?'Excellent work—you got every question right!':'Review the systems and try again to improve your score.';start.textContent='Play Again';updateScore();return}let q=questions[order[idx]];qEl.textContent=`Question ${idx+1} of ${order.length}: ${q.q}`;q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='action';b.style.background='#eff6ff';b.style.color='#1e3a8a';b.style.border='1px solid #bfdbfe';b.textContent=a;b.onclick=()=>choose(i);choices.appendChild(b)});updateScore()}
+function choose(i){if(answered)return;answered=true;let q=questions[order[idx]];if(i===q.c){score++;feedback.textContent='Correct! '+q.w;feedback.className='feedback good'}else{feedback.textContent='Not quite. '+q.w;feedback.className='feedback bad'}[...choices.children].forEach(b=>b.disabled=true);updateScore();let next=document.createElement('button');next.className='action';next.textContent=idx===order.length-1?'See Results':'Next Question';next.onclick=()=>{idx++;render()};choices.appendChild(next)}
+start.addEventListener('click',startQuiz);
+</script></body></html>
